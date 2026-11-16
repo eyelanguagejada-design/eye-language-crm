@@ -63,7 +63,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if (standalone || location.search.includes('web')) {
   document.getElementById('guide').style.display = 'none';
-  const f = document.getElementById('app'); f.src = APP_URL; f.style.display = 'block';
+  const f = document.getElementById('app'); let tok = ''; try { tok = localStorage.getItem('el_token') || ''; } catch (e) {} f.src = APP_URL + (tok ? '?token=' + encodeURIComponent(tok) : ''); f.style.display = 'block';
 }
 </script>
 </body>
