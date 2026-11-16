@@ -57,6 +57,10 @@
   }
 
   const frame = document.getElementById('app');
+  // حفظ token جلسة CRM علشان نظام السيارات يعرف المستخدم وصلاحياته
+  function saveToken(url) {
+    try { const t = new URL(url).searchParams.get('token'); if (t) localStorage.setItem('el_token', t); } catch (err) {}
+  }
   const refreshBtn = document.getElementById('refresh');
   frame.onload = () => { if (frame.src === 'about:blank') return; document.getElementById('loader').classList.add('hide'); refreshBtn.classList.remove('spin'); };
   frame.src = APP_URL;
@@ -70,6 +74,7 @@
     const d = e.data;
     if (!d || d.type !== 'EL_NAV' || typeof d.url !== 'string') return;
     if (d.url.indexOf('https://script.google.com/') !== 0) return;
+    saveToken(d.url);
     loader.classList.remove('hide');
     frame.src = d.url;
   });
@@ -95,7 +100,8 @@
 
   // زرار السيارات: يفتح نظام السيارات
   document.getElementById('cars').addEventListener('click', () => {
-    location.href = 'https://eyelanguagejada-design.github.io/eye-language-crm/cars/install.html';
+    saveToken(frame.src);
+    location.href = 'https://eyelanguagejada-design.github.io/eye-language-crm/cars/index.html?web';
   });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
