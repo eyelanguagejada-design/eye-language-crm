@@ -63,7 +63,10 @@
   }
   const refreshBtn = document.getElementById('refresh');
   frame.onload = () => { if (frame.src === 'about:blank') return; document.getElementById('loader').classList.add('hide'); refreshBtn.classList.remove('spin'); };
-  frame.src = APP_URL;
+  // تسجيل دخول دائم: لو المستخدم سجّل قبل كده نفتح بالـ token المحفوظ على طول
+  let savedToken = '';
+  try { savedToken = localStorage.getItem('el_token') || ''; } catch (err) {}
+  frame.src = savedToken ? APP_URL + '?token=' + encodeURIComponent(savedToken) : APP_URL;
 
   // التنقل بين صفحات النظام يفضل جوه التطبيق
   const loader = document.getElementById('loader');
@@ -74,6 +77,12 @@
     const d = e.data;
     if (!d || d.type !== 'EL_NAV' || typeof d.url !== 'string') return;
     if (d.url.indexOf('https://script.google.com/') !== 0) return;
+    // تسجيل خروج (رجوع لصفحة الدخول من غير token) = نمسح الـ token المحفوظ
+    let navToken = null;
+    try { navToken = new URL(d.url).searchParams.get('token'); } catch (err) {}
+    if (!navToken && (d.url.split('?')[0] === APP_URL || /logout/i.test(d.url))) {
+      try { localStorage.removeItem('el_token'); } catch (err) {}
+    }
     saveToken(d.url);
     loader.classList.remove('hide');
     frame.src = d.url;
