@@ -28,8 +28,21 @@
           width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
           background: rgba(234,88,12,.92); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
           display: flex; align-items: center; justify-content: center; padding: 0; }
-  #refresh:active, #home:active, #cars:active { transform: scale(.92); }
-  #refresh svg, #home svg, #cars svg { width: 22px; height: 22px; }
+  #direct { position: fixed; z-index: 10; left: 8px; top: calc(152px + env(safe-area-inset-top));
+            width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+            background: rgba(107,114,128,.92); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+            display: flex; align-items: center; justify-content: center; padding: 0; }
+  #refresh:active, #home:active, #cars:active, #direct:active { transform: scale(.92); }
+  #refresh svg, #home svg, #cars svg, #direct svg { width: 22px; height: 22px; }
+  #fallback { display: none; position: fixed; z-index: 11; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+              transform: translateX(-50%); width: min(92vw, 420px); background: #fff; border-radius: 14px;
+              box-shadow: 0 4px 18px rgba(0,0,0,.25); padding: 12px 14px; font-family: system-ui, sans-serif;
+              font-size: 14px; color: #333; text-align: center; line-height: 1.7; }
+  #fallback.show { display: block; }
+  #fallback button { margin-top: 8px; width: 100%; padding: 10px; border: 0; border-radius: 10px;
+                     background: #1a73e8; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  #fallback .close { position: absolute; top: 4px; left: 8px; background: none; border: 0; color: #999;
+                     font-size: 18px; width: auto; padding: 2px 6px; margin: 0; }
   #refresh.spin svg { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
@@ -45,6 +58,14 @@
   <button id="cars" title="السيارات" aria-label="السيارات">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/></svg>
   </button>
+  <button id="direct" title="فتح النظام مباشرة" aria-label="فتح النظام مباشرة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
+  </button>
+  <div id="fallback">
+    <button class="close" aria-label="إغلاق">✕</button>
+    لو ظهرت رسالة «يتعذر فتح الملف في الوقت الحالي» فالمتصفح بيمنع كوكيز Google داخل التطبيق.
+    <button id="openDirect">افتح النظام مباشرة</button>
+  </div>
      <iframe id="app" allow="geolocation *; clipboard-write; fullscreen" allowfullscreen></iframe>
 <script>
   // ⬇️ لينك Apps Script بتاعك (لو عملت نشر جديد غيّره هنا)
@@ -111,6 +132,35 @@
   document.getElementById('cars').addEventListener('click', () => {
     saveToken(frame.src);
     location.href = 'https://eyelanguagejada-design.github.io/eye-language-crm/cars/index.html?web';
+  });
+
+  // فتح مباشر (بدون iframe): حل لرسالة "يتعذر فتح الملف" لما المتصفح يمنع كوكيز الطرف الثالث
+  function openDirect() {
+    saveToken(frame.src);
+    let token = '';
+    try { token = new URL(frame.src).searchParams.get('token') || savedToken; } catch (err) { token = savedToken; }
+    location.href = token ? APP_URL + '?token=' + encodeURIComponent(token) : APP_URL;
+  }
+  const fallback = document.getElementById('fallback');
+  document.getElementById('direct').addEventListener('click', openDirect);
+  document.getElementById('openDirect').addEventListener('click', openDirect);
+  fallback.querySelector('.close').addEventListener('click', () => {
+    fallback.classList.remove('show');
+    try { sessionStorage.setItem('hideFallback', '1'); } catch (err) {}
+  });
+  // نعرض التلميح أول 12 ثانية بعد التحميل الأول (مرة واحدة في الجلسة) ونخفيه أول ما المستخدم يتنقل جوه النظام
+  let fallbackShown = false;
+  frame.addEventListener('load', () => {
+    if (fallbackShown || frame.src === 'about:blank') return;
+    fallbackShown = true;
+    let hide = false;
+    try { hide = !!sessionStorage.getItem('hideFallback'); } catch (err) {}
+    if (hide) return;
+    fallback.classList.add('show');
+    setTimeout(() => fallback.classList.remove('show'), 12000);
+  });
+  addEventListener('message', e => {
+    if (e.data && e.data.type === 'EL_NAV') fallback.classList.remove('show');
   });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
