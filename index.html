@@ -19,19 +19,31 @@
             font-family: system-ui, sans-serif; transition: opacity .3s; }
   #loader img { width: 84px; height: 84px; border-radius: 20px; }
   #loader.hide { opacity: 0; pointer-events: none; }
-  #refresh, #home { position: fixed; z-index: 10; top: calc(8px + env(safe-area-inset-top)); left: 8px;
+  #refresh, #home { position: fixed; z-index: 10; top: calc(60px + env(safe-area-inset-top)); left: 8px;
              width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
              background: rgba(26,115,232,.92); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
              display: flex; align-items: center; justify-content: center; padding: 0; }
-  #home { left: 8px; top: calc(56px + env(safe-area-inset-top)); background: rgba(15,118,110,.92); }
-  #cars { position: fixed; z-index: 10; left: 8px; top: calc(104px + env(safe-area-inset-top));
+  #home { left: 8px; top: calc(108px + env(safe-area-inset-top)); background: rgba(15,118,110,.92); }
+  #cars { position: fixed; z-index: 10; left: 8px; top: calc(156px + env(safe-area-inset-top));
           width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
           background: rgba(234,88,12,.92); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
           display: flex; align-items: center; justify-content: center; padding: 0; }
-  #direct { position: fixed; z-index: 10; left: 8px; top: calc(152px + env(safe-area-inset-top));
+  #direct { position: fixed; z-index: 10; left: 8px; top: calc(204px + env(safe-area-inset-top));
             width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
             background: rgba(107,114,128,.92); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
             display: flex; align-items: center; justify-content: center; padding: 0; }
+  /* الأزرار مخفية لحد ما المستخدم يضغط على المقبض */
+  #tools { position: fixed; z-index: 10; left: 0; top: calc(8px + env(safe-area-inset-top));
+           width: 20px; height: 44px; border: 0; border-radius: 0 12px 12px 0; cursor: pointer; padding: 0;
+           background: rgba(60,60,60,.28); color: #fff; display: flex; align-items: center; justify-content: center;
+           transition: background .2s, width .2s; -webkit-tap-highlight-color: transparent; }
+  #tools svg { width: 14px; height: 14px; transition: transform .2s; }
+  body.tools-open #tools { background: rgba(60,60,60,.75); width: 26px; }
+  body.tools-open #tools svg { transform: rotate(180deg); }
+  #refresh, #home, #cars, #direct { transition: opacity .2s, transform .2s; }
+  body:not(.tools-open) #refresh, body:not(.tools-open) #home,
+  body:not(.tools-open) #cars, body:not(.tools-open) #direct {
+    opacity: 0; pointer-events: none; transform: translateX(-56px); }
   #refresh:active, #home:active, #cars:active, #direct:active { transform: scale(.92); }
   #refresh svg, #home svg, #cars svg, #direct svg { width: 22px; height: 22px; }
   #fallback { display: none; position: fixed; z-index: 11; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
@@ -49,6 +61,9 @@
 </head>
 <body>
   <div id="loader"><img src="icon-192.png" alt=""><div>جاري التحميل…</div></div>
+  <button id="tools" title="إظهار الأزرار" aria-label="إظهار الأزرار" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
   <button id="refresh" title="تحديث الصفحة" aria-label="تحديث الصفحة">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
   </button>
@@ -56,7 +71,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
   </button>
   <button id="cars" title="السيارات" aria-label="السيارات">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
   </button>
   <button id="direct" title="فتح النظام مباشرة" aria-label="فتح النظام مباشرة">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
@@ -108,6 +123,21 @@
     loader.classList.remove('hide');
     frame.src = d.url;
   });
+
+  // مقبض الأزرار: الأزرار مخفية، تظهر بالضغط عليه وتختفي تاني لوحدها
+  const toolsBtn = document.getElementById('tools');
+  let toolsTimer = 0;
+  function setTools(open) {
+    clearTimeout(toolsTimer);
+    document.body.classList.toggle('tools-open', open);
+    toolsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) toolsTimer = setTimeout(() => setTools(false), 6000);
+  }
+  toolsBtn.addEventListener('click', () => setTools(!document.body.classList.contains('tools-open')));
+  ['refresh', 'home', 'cars', 'direct'].forEach(id =>
+    document.getElementById(id).addEventListener('click', () => setTools(false)));
+  // الضغط جوه النظام (الـ iframe) يخفي الأزرار
+  addEventListener('blur', () => setTools(false));
 
   // زرار التحديث: يعيد تحميل الصفحة الحالية جوه التطبيق
   refreshBtn.addEventListener('click', () => {
