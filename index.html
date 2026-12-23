@@ -186,8 +186,6 @@
     let hide = false;
     try { hide = !!sessionStorage.getItem('hideFallback'); } catch (err) {}
     if (hide) return;
-    fallback.classList.add('show');
-    setTimeout(() => fallback.classList.remove('show'), 12000);
   });
   addEventListener('message', e => {
     if (e.data && e.data.type === 'EL_NAV') fallback.classList.remove('show');
